@@ -1,0 +1,10 @@
+<%- include('head') %>
+<form method="post" action="/<%= mode %>" class="max-w-sm mx-auto space-y-3">
+  <h1 class="text-2xl font-bold"><%= mode === 'login' ? 'Log in' : 'Create your account' %></h1>
+  <% if (error) { %><p class="text-rose-700"><%= error %></p><% } %>
+  <% if (mode === 'register') { %><input class="field" name="name" placeholder="Name" required><% } %>
+  <input class="field" type="email" name="email" placeholder="Email" required>
+  <input class="field" type="password" name="password" placeholder="Password" minlength="8" required>
+  <button class="btn"><%= mode === 'login' ? 'Log in' : 'Register' %></button>
+</form>
+<%- include('foot') %>

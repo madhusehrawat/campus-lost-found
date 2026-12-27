@@ -1,0 +1,13 @@
+<%- include('head') %>
+<form method="post" action="/report" enctype="multipart/form-data" class="max-w-lg mx-auto space-y-3">
+  <h1 class="text-2xl font-bold">Report a <%= type %> item</h1>
+  <input type="hidden" name="type" value="<%= type %>">
+  <input class="field" name="title" placeholder="What is it? e.g. Black leather wallet" maxlength="80" required>
+  <textarea class="field" name="description" rows="4" maxlength="600" placeholder="Colour, brand, marks. Keep one detail private to check claims." required></textarea>
+  <select class="field" name="category"><% CATEGORIES.forEach(c => { %><option><%= c %></option><% }) %></select>
+  <input class="field" name="location" placeholder="Where? e.g. Central Library" required>
+  <label class="block">Date <input class="field" type="date" name="date" required></label>
+  <label class="block">Photo (JPG, PNG or WebP, up to 2 MB) <input class="field" type="file" name="photo" accept="image/jpeg,image/png,image/webp"></label>
+  <button class="btn">Submit report</button>
+</form>
+<%- include('foot') %>

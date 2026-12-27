@@ -1,0 +1,43 @@
+<%- include('head') %>
+<article class="bg-white rounded-lg p-4 space-y-2">
+  <span class="tag-<%= item.type %>"><%= item.type %></span>
+  <h1 class="text-2xl font-bold"><%= item.title %></h1>
+  <% if (item.photo) { %><img src="<%= item.photo %>" alt="<%= item.title %>" class="max-h-80 rounded"><% } %>
+  <p><%= item.description %></p>
+  <p class="text-slate-600"><%= item.category %>, <%= item.location %>, <%= item.date.toLocaleDateString('en-IN') %>. Status: <%= item.status %></p>
+  <% if (mine && item.status === 'open') { %>
+    <form method="post" action="/items/<%= item.id %>/returned"><button class="btn">Mark as returned</button></form>
+  <% } %>
+</article>
+
+<% if (!user) { %><p><a class="underline" href="/login">Log in</a> to contact the person who posted this.</p>
+<% } else if (!mine && !claims.length && item.status === 'open') { %>
+  <form method="post" action="/items/<%= item.id %>/claim" class="space-y-2">
+    <h2 class="text-xl font-bold"><%= item.type === 'found' ? 'Claim this item' : 'I found this item' %></h2>
+    <textarea class="field" name="proof" rows="3" maxlength="500" required placeholder="<%= item.type === 'found' ? 'Describe something only the owner would know' : 'Say where you found it and what it looks like' %>"></textarea>
+    <button class="btn">Send for verification</button>
+  </form>
+<% } %>
+
+<% claims.forEach(c => { %>
+  <div class="bg-white rounded-lg p-4 space-y-2">
+    <p><b><%= mine ? c.claimant.name : 'Your request' %></b>: <%= c.proof %> (<%= c.status %>)</p>
+    <% if (c.status === 'approved') { %>
+      <p>Contact: <%= mine ? c.claimant.email : item.reporter.email %></p>
+    <% } else if (mine && c.status === 'pending') { %>
+      <form method="post" class="flex gap-2">
+        <button class="btn" formaction="/claims/<%= c.id %>/approve">Approve and share contact</button>
+        <button class="underline" formaction="/claims/<%= c.id %>/reject">Reject</button>
+      </form>
+    <% } %>
+  </div>
+<% }) %>
+
+<h2 class="text-xl font-bold">Possible matches</h2>
+<% if (!matches.length) { %><p>No matches yet. Check again after more reports come in.</p><% } %>
+<% matches.forEach(m => { %>
+  <a href="/items/<%= m.item.id %>" class="block bg-white rounded-lg p-3 border-l-4 border-indigo-800">
+    <b><%= m.item.title %></b> at <%= m.item.location %>: <%= m.score %>% match
+  </a>
+<% }) %>
+<%- include('foot') %>

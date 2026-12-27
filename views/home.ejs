@@ -1,0 +1,25 @@
+<%- include('head') %>
+<h1 class="text-3xl font-bold">Lost something? Search the campus reports.</h1>
+<form class="grid gap-2 sm:grid-cols-5">
+  <input class="field" name="q" placeholder="Item or description" value="<%= query.q %>">
+  <select class="field" name="type"><option value="">Lost and found</option>
+    <% ['lost','found'].forEach(t => { %><option value="<%= t %>" <%= query.type === t ? 'selected' : '' %>><%= t %></option><% }) %></select>
+  <select class="field" name="category"><option value="">All categories</option>
+    <% CATEGORIES.forEach(c => { %><option <%= query.category === c ? 'selected' : '' %>><%= c %></option><% }) %></select>
+  <input class="field" name="location" placeholder="Location" value="<%= query.location %>">
+  <button class="btn">Search</button>
+</form>
+<% if (!items.length) { %><p>No reports match. Try fewer filters, or report your item.</p><% } %>
+<div class="grid gap-4 sm:grid-cols-3">
+<% items.forEach(i => { %>
+  <a href="/items/<%= i.id %>" class="bg-white border-2 border-slate-300 rounded-lg overflow-hidden">
+    <% if (i.photo) { %><img src="<%= i.photo %>" alt="<%= i.title %>" class="w-full h-40 object-cover"><% } %>
+    <div class="p-3 space-y-1">
+      <span class="tag-<%= i.type %>"><%= i.type %></span>
+      <h2 class="font-bold"><%= i.title %></h2>
+      <p class="text-sm text-slate-600"><%= i.category %>, <%= i.location %>, <%= i.date.toLocaleDateString('en-IN') %></p>
+    </div>
+  </a>
+<% }) %>
+</div>
+<%- include('foot') %>
