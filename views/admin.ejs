@@ -1,16 +1,38 @@
 <%- include('head') %>
-<h1 class="text-2xl font-bold">Manage reports</h1>
-<p><%= items.length %> reports, <%= items.filter(i => i.status === 'returned').length %> returned, <%= pending %> claims waiting</p>
-<div class="overflow-x-auto bg-white rounded-lg">
-<table class="w-full text-left">
-  <tr class="border-b-2"><th class="p-2">Item</th><th>Type</th><th>Posted by</th><th>Status</th><th>Action</th></tr>
-  <% items.forEach(i => { %>
-  <tr class="border-b">
-    <td class="p-2"><a class="underline" href="/items/<%= i.id %>"><%= i.title %></a></td>
-    <td><%= i.type %></td><td><%= i.reporter?.email %></td><td><%= i.status %></td>
-    <td><form method="post" action="/admin/items/<%= i.id %>/delete" onsubmit="return confirm('Delete this report?')"><button class="text-rose-700">Delete</button></form></td>
-  </tr>
+
+<h1 class="text-3xl font-extrabold">Manage reports</h1>
+
+<div class="grid gap-4 sm:grid-cols-3">
+  <% [['Total reports', items.length, 'border-indigo-700'],
+      ['Returned', items.filter(i => i.status === 'returned').length, 'border-emerald-600'],
+      ['Claims waiting', pending, 'border-amber-500']].forEach(([label, value, color]) => { %>
+    <div class="bg-white rounded-2xl shadow p-5 border-l-8 <%= color %>">
+      <p class="text-slate-500 text-sm"><%= label %></p>
+      <p class="text-3xl font-bold"><%= value %></p>
+    </div>
   <% }) %>
-</table>
 </div>
+
+<div class="overflow-x-auto bg-white rounded-2xl shadow">
+  <table class="w-full text-left">
+    <tr class="bg-indigo-900 text-white">
+      <th class="p-3">Item</th><th class="p-3">Type</th><th class="p-3">Posted by</th><th class="p-3">Status</th><th class="p-3">Action</th>
+    </tr>
+    <% items.forEach(i => { %>
+      <tr class="border-b hover:bg-indigo-50">
+        <td class="p-3"><a class="font-semibold text-indigo-800 underline" href="/items/<%= i.id %>"><%= i.title %></a></td>
+        <td class="p-3"><span class="tag-<%= i.type %>"><%= i.type %></span></td>
+        <td class="p-3"><%= i.reporter?.email %></td>
+        <td class="p-3"><%= i.status %></td>
+        <td class="p-3">
+          <form method="post" action="/admin/items/<%= i.id %>/delete" onsubmit="return confirm('Delete this report?')">
+            <button class="bg-rose-700 text-white text-sm rounded-full px-3 py-1 hover:bg-rose-800">Delete</button>
+          </form>
+        </td>
+      </tr>
+    <% }) %>
+    <% if (!items.length) { %><tr><td colspan="5" class="p-8 text-center text-slate-500">No reports yet.</td></tr><% } %>
+  </table>
+</div>
+
 <%- include('foot') %>
